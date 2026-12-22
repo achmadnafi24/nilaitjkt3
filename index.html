@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Dashboard Rekap Nilai & Kehadiran Peserta (Semester 1–5)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #f1f5f9;
+        }
+        /* Custom scrollbar for smooth dark aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            border-color: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-12 bg-[#0b1120] text-slate-100 overflow-x-hidden">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-5 sm:py-7">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-1.5">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-500/20 backdrop-blur-sm border border-indigo-400/30 shrink-0">
+                            <svg class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </span>
+                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-50 leading-tight">
+                            Dashboard Rekap Nilai & Kehadiran Peserta
+                        </h1>
+                    </div>
+                    <p class="text-slate-300 text-xs sm:text-sm lg:text-base font-medium pl-0 sm:pl-11">
+                        Laporan Perkembangan Akademik & Presensi (Semester 1–5) &bull; Total 35 Peserta
+                    </p>
+                </div>
+
+                <!-- Badge Info Sumber -->
+                <div class="flex items-start sm:items-center gap-2 bg-slate-800/70 border border-slate-700/80 backdrop-blur-sm rounded-xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-slate-200 max-w-md w-full lg:w-auto">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Catatan: <strong class="text-amber-300">Semester 4</strong> tidak ditampilkan karena peserta melaksanakan <strong class="text-slate-100">PKL (Praktik Kerja Lapangan)</strong>.</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-8 -mt-4 sm:-mt-5">
+
+        <!-- Control Panel: Search & Select Student -->
+        <section class="bg-slate-900 rounded-2xl shadow-lg border border-slate-700/80 p-3.5 sm:p-5 mb-5 sm:mb-6">
+            <div class="flex flex-col lg:flex-row gap-3 sm:gap-4 lg:items-end">
+                <!-- Search Input -->
+                <div class="w-full lg:w-5/12">
+                    <label for="searchInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Cari Nama / Nomor Peserta
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"></path>
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Ketik misal: PESERTA 15 atau 15..."
+                            class="w-full min-h-[42px] pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                        />
+                    </div>
+                </div>
+
+                <!-- Dropdown Select -->
+                <div class="w-full lg:w-5/12">
+                    <label for="studentSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Pilih Peserta Didik
+                    </label>
+                    <div class="relative">
+                        <select
+                            id="studentSelect"
+                            class="w-full min-h-[42px] appearance-none pl-4 pr-10 py-2.5 bg-slate-800 border border-indigo-500/40 rounded-xl text-sm font-semibold text-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer transition"
+                        >
+                            <!-- Options populated by JS -->
+                        </select>
+                        <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-indigo-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Quick Nav Buttons -->
+                <div class="w-full lg:w-2/12 flex items-center gap-2">
+                    <button
+                        id="prevBtn"
+                        type="button"
+                        title="Peserta Sebelumnya"
+                        class="flex-1 min-h-[42px] flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        <span>Prev</span>
+                    </button>
+                    <button
+                        id="nextBtn"
+                        type="button"
+                        title="Peserta Berikutnya"
+                        class="flex-1 min-h-[42px] flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                        <span>Next</span>
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selected Student Banner -->
+            <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="studentAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-bold text-sm sm:text-base flex items-center justify-center shadow-md shadow-indigo-900/40 shrink-0">
+                        P1
+                    </div>
+                    <div>
+                        <h2 id="selectedName" class="text-lg sm:text-xl font-bold text-slate-100">PESERTA 1</h2>
+                        <p id="selectedMeta" class="text-xs sm:text-sm text-slate-400">Nomor Urut: #1 dari 35 Peserta</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-300 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    Data Aktif: Semester 1, 2, 3, & 5
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
+            <!-- Card 1: Total Kehadiran (S, I, A) -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-700/80 shadow-md card-hover">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Ketidakhadiran</span>
+                    <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2 mb-3">
+                    <span id="kpiTotalAbsent" class="text-3xl font-extrabold text-slate-100">2</span>
+                    <span class="text-xs font-medium text-slate-400">hari (Sem 1,2,3,5)</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+                    <div class="bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-1.5 text-center">
+                        <div class="text-[11px] font-medium text-amber-400">Sakit (S)</div>
+                        <div id="kpiTotalS" class="text-sm font-bold text-amber-200">0</div>
+                    </div>
+                    <div class="bg-sky-500/10 border border-sky-500/20 rounded-lg px-2 py-1.5 text-center">
+                        <div class="text-[11px] font-medium text-sky-400">Izin (I)</div>
+                        <div id="kpiTotalI" class="text-sm font-bold text-sky-200">2</div>
+                    </div>
+                    <div class="bg-rose-500/10 border border-rose-500/20 rounded-lg px-2 py-1.5 text-center">
+                        <div class="text-[11px] font-medium text-rose-400">Alpha (A)</div>
+                        <div id="kpiTotalA" class="text-sm font-bold text-rose-200">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Nilai Terbaru (Sem 5) -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-700/80 shadow-md card-hover">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nilai Terbaru (Sem 5)</span>
+                    <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center border border-indigo-500/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2 mb-2">
+                    <span id="kpiLatestNilai" class="text-3xl font-extrabold text-indigo-400">91,52</span>
+                </div>
+                <div id="kpiNilaiDiffWrap" class="flex items-center gap-1.5 text-xs font-semibold">
+                    <!-- Populated by JS -->
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Dibandingkan dengan Semester 1</p>
+            </div>
+
+            <!-- Card 3: Ranking Terbaru (Sem 5) -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-700/80 shadow-md card-hover">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ranking Terbaru (Sem 5)</span>
+                    <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1.5 mb-2">
+                    <span class="text-lg font-bold text-slate-500">#</span>
+                    <span id="kpiLatestRank" class="text-3xl font-extrabold text-slate-100">1</span>
+                    <span class="text-xs font-medium text-slate-400">/ 36</span>
+                </div>
+                <div id="kpiRankDiffWrap" class="flex items-center gap-1.5 text-xs font-semibold">
+                    <!-- Populated by JS -->
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Dibandingkan dengan Semester 1</p>
+            </div>
+
+            <!-- Card 4: Rata-rata Nilai Keseluruhan -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-700/80 shadow-md card-hover">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rata-rata Nilai</span>
+                    <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center border border-sky-500/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2 mb-2">
+                    <span id="kpiAvgNilai" class="text-3xl font-extrabold text-sky-400">88,55</span>
+                </div>
+                <div id="kpiMinMaxNilai" class="text-xs font-medium text-slate-300 flex items-center gap-2">
+                    <!-- Populated by JS -->
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Rata-rata dari Semester 1, 2, 3, & 5</p>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-5 sm:mb-6">
+            <!-- Dual Axis Line Chart: Nilai & Ranking -->
+            <div class="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-md p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-100">Perkembangan Nilai & Ranking</h3>
+                        <p class="text-xs text-slate-400">Sumbu kiri: Nilai &bull; Sumbu kanan: Ranking (Rank 1 di posisi teratas)</p>
+                    </div>
+                    <span class="inline-flex items-center text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 rounded-full self-start sm:self-auto">
+                        Sem 1, 2, 3, 5
+                    </span>
+                </div>
+                <div class="relative w-full h-64 sm:h-72 lg:h-80">
+                    <canvas id="nilaiRankChart"></canvas>
+                </div>
+                <p class="mt-3 text-[11px] sm:text-xs text-slate-300 flex items-center gap-1.5 bg-slate-800/70 border border-slate-700/80 rounded-lg px-3 py-2">
+                    <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Catatan: Semester 4 tidak ditampilkan karena peserta melaksanakan PKL (Praktik Kerja Lapangan).</span>
+                </p>
+            </div>
+
+            <!-- Bar Chart: Kehadiran (S, I, A) -->
+            <div class="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-md p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-100">Rekap Ketidakhadiran (S, I, A)</h3>
+                        <p class="text-xs text-slate-400">Jumlah hari Sakit, Izin, dan Alpha per semester</p>
+                    </div>
+                </div>
+                <div class="relative w-full h-64 sm:h-72 lg:h-80">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detail Table Section -->
+        <section class="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-md p-4 sm:p-5 mb-5 sm:mb-6">
+            <div class="pb-4 mb-2 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-slate-100">Tabel Detail Per Semester</h3>
+                    <p class="text-xs text-slate-400">Perbandingan capaian S, I, A, Nilai, dan Ranking beserta tren terhadap semester sebelumnya</p>
+                </div>
+                <span class="text-xs font-medium text-slate-300 bg-slate-800 border border-slate-700 px-3 py-1 rounded-full self-start sm:self-auto">
+                    Geser tabel ke samping pada layar HP
+                </span>
+            </div>
+
+            <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+                <table class="w-full min-w-[680px] text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-800/80 text-slate-300 text-xs uppercase tracking-wider border-b border-slate-700">
+                            <th class="py-3.5 px-4 sm:px-5 font-semibold whitespace-nowrap">Semester</th>
+                            <th class="py-3.5 px-3 sm:px-4 font-semibold text-center text-amber-400 whitespace-nowrap">Sakit (S)</th>
+                            <th class="py-3.5 px-3 sm:px-4 font-semibold text-center text-sky-400 whitespace-nowrap">Izin (I)</th>
+                            <th class="py-3.5 px-3 sm:px-4 font-semibold text-center text-rose-400 whitespace-nowrap">Alpha (A)</th>
+                            <th class="py-3.5 px-3 sm:px-4 font-semibold text-center whitespace-nowrap">Total S+I+A</th>
+                            <th class="py-3.5 px-4 sm:px-5 font-semibold text-right whitespace-nowrap">Nilai</th>
+                            <th class="py-3.5 px-4 sm:px-5 font-semibold text-center whitespace-nowrap">Tren Nilai</th>
+                            <th class="py-3.5 px-4 sm:px-5 font-semibold text-center whitespace-nowrap">Ranking</th>
+                            <th class="py-3.5 px-4 sm:px-5 font-semibold text-center whitespace-nowrap">Tren Rank</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailTableBody" class="divide-y divide-slate-800">
+                        <!-- Rows populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Analisis & Saran Perbaikan Section -->
+        <section class="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-md p-4 sm:p-5 lg:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-100">Analisis &amp; Saran Perbaikan (Persiapan Semester 6 / Kelulusan)</h3>
+                        <p class="text-xs text-slate-400">Evaluasi otomatis dan rekomendasi strategis berdasarkan rekam jejak Semester 1–5</p>
+                    </div>
+                </div>
+                <span id="analysisStatusBadge" class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full self-start sm:self-auto bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                    Memuat Analisis...
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Kolom 1: Analisis Performa Otomatis -->
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-4 sm:p-5 flex flex-col gap-4">
+                    <div class="flex items-center gap-2 text-sm font-bold text-slate-100">
+                        <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Analisis Performa Otomatis
+                    </div>
+
+                    <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <div class="bg-slate-900/70 border border-slate-700/60 rounded-lg p-3.5">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1">Evaluasi Akademik &amp; Peringkat</div>
+                            <p id="analysisAcademicText"></p>
+                        </div>
+                        <div class="bg-slate-900/70 border border-slate-700/60 rounded-lg p-3.5">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">Evaluasi Kehadiran (S, I, A)</div>
+                            <p id="analysisAttendanceText"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom 2: Saran Perbaikan & Persiapan Kelulusan -->
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-4 sm:p-5 flex flex-col gap-4">
+                    <div class="flex items-center gap-2 text-sm font-bold text-slate-100">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Saran Perbaikan &amp; Persiapan Kelulusan
+                    </div>
+
+                    <ul id="recommendationList" class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                        <!-- Populated by JS -->
+                    </ul>
+
+                    <div class="mt-auto bg-indigo-500/10 border border-indigo-500/25 rounded-lg p-3.5">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-1">Target Fokus Semester Depan / Kelulusan</div>
+                        <p id="focusTargetText" class="text-xs sm:text-sm text-indigo-100/90 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-xs text-slate-500">
+            <p>Aplikasi Rekap Nilai & Kehadiran Peserta &bull; Data bersumber dari tabel &ldquo;REKAP NILAI SEMESTER 1 - 5&rdquo;.</p>
+        </footer>
+    </main>
+
+    <script>
+        // Data lengkap 35 peserta (Semester 1, 2, 3, dan 5)
+        // Format: { no, nama, sem1: {s,i,a,nilai,rank}, sem2: {...}, sem3: {...}, sem5: {...} }
+        const STUDENTS_DATA = [
+            { no: 1, nama: "PESERTA 1", sem1: {s:0,i:0,a:0,nilai:88.34,rank:5}, sem2: {s:0,i:1,a:0,nilai:87.24,rank:3}, sem3: {s:0,i:0,a:0,nilai:87.10,rank:8}, sem5: {s:0,i:1,a:0,nilai:91.52,rank:1} },
+            { no: 2, nama: "PESERTA 2", sem1: {s:0,i:0,a:0,nilai:84.78,rank:35}, sem2: {s:0,i:0,a:1,nilai:85.49,rank:24}, sem3: {s:3,i:0,a:0,nilai:86.83,rank:10}, sem5: {s:0,i:0,a:0,nilai:86.73,rank:32} },
+            { no: 3, nama: "PESERTA 3", sem1: {s:0,i:0,a:0,nilai:86.70,rank:21}, sem2: {s:0,i:0,a:1,nilai:85.95,rank:18}, sem3: {s:1,i:0,a:0,nilai:85.74,rank:30}, sem5: {s:0,i:0,a:0,nilai:89.42,rank:7} },
+            { no: 4, nama: "PESERTA 4", sem1: {s:0,i:0,a:1,nilai:88.08,rank:8}, sem2: {s:3,i:1,a:0,nilai:85.08,rank:28}, sem3: {s:4,i:0,a:0,nilai:85.77,rank:28}, sem5: {s:5,i:0,a:0,nilai:88.10,rank:26} },
+            { no: 5, nama: "PESERTA 5", sem1: {s:0,i:0,a:0,nilai:87.37,rank:12}, sem2: {s:0,i:1,a:0,nilai:86.29,rank:15}, sem3: {s:0,i:0,a:0,nilai:86.94,rank:9}, sem5: {s:0,i:0,a:0,nilai:89.59,rank:5} },
+            { no: 6, nama: "PESERTA 6", sem1: {s:0,i:0,a:0,nilai:84.96,rank:33}, sem2: {s:1,i:1,a:0,nilai:83.93,rank:36}, sem3: {s:6,i:1,a:0,nilai:85.86,rank:26}, sem5: {s:1,i:0,a:0,nilai:86.54,rank:33} },
+            { no: 7, nama: "PESERTA 7", sem1: {s:1,i:0,a:0,nilai:87.04,rank:15}, sem2: {s:3,i:0,a:0,nilai:86.57,rank:9}, sem3: {s:0,i:1,a:0,nilai:86.68,rank:16}, sem5: {s:1,i:0,a:0,nilai:88.62,rank:19} },
+            { no: 8, nama: "PESERTA 8", sem1: {s:2,i:1,a:1,nilai:85.95,rank:24}, sem2: {s:1,i:0,a:0,nilai:86.31,rank:14}, sem3: {s:4,i:1,a:0,nilai:85.88,rank:25}, sem5: {s:5,i:0,a:0,nilai:88.03,rank:27} },
+            { no: 9, nama: "PESERTA 9", sem1: {s:1,i:0,a:0,nilai:88.08,rank:7}, sem2: {s:1,i:0,a:0,nilai:85.73,rank:20}, sem3: {s:0,i:0,a:0,nilai:87.34,rank:3}, sem5: {s:1,i:0,a:0,nilai:89.08,rank:14} },
+            { no: 10, nama: "PESERTA 10", sem1: {s:0,i:0,a:0,nilai:87.61,rank:11}, sem2: {s:8,i:0,a:0,nilai:86.42,rank:13}, sem3: {s:0,i:0,a:1,nilai:86.21,rank:23}, sem5: {s:0,i:2,a:0,nilai:89.30,rank:9} },
+            { no: 11, nama: "PESERTA 11", sem1: {s:1,i:1,a:2,nilai:84.82,rank:34}, sem2: {s:4,i:1,a:1,nilai:84.54,rank:33}, sem3: {s:0,i:0,a:0,nilai:85.76,rank:29}, sem5: {s:2,i:0,a:0,nilai:88.35,rank:23} },
+            { no: 12, nama: "PESERTA 12", sem1: {s:0,i:0,a:0,nilai:85.83,rank:26}, sem2: {s:2,i:1,a:0,nilai:84.42,rank:35}, sem3: {s:1,i:0,a:0,nilai:84.70,rank:35}, sem5: {s:3,i:0,a:0,nilai:87.93,rank:28} },
+            { no: 13, nama: "PESERTA 13", sem1: {s:2,i:1,a:0,nilai:88.40,rank:4}, sem2: {s:0,i:0,a:0,nilai:86.16,rank:17}, sem3: {s:1,i:0,a:0,nilai:85.47,rank:32}, sem5: {s:3,i:0,a:0,nilai:88.43,rank:21} },
+            { no: 14, nama: "PESERTA 14", sem1: {s:4,i:0,a:0,nilai:87.03,rank:16}, sem2: {s:2,i:1,a:0,nilai:85.28,rank:25}, sem3: {s:2,i:0,a:0,nilai:86.52,rank:19}, sem5: {s:0,i:0,a:0,nilai:87.02,rank:31} },
+            { no: 15, nama: "PESERTA 15", sem1: {s:4,i:1,a:0,nilai:85.52,rank:28}, sem2: {s:2,i:0,a:0,nilai:85.69,rank:21}, sem3: {s:5,i:4,a:0,nilai:86.73,rank:13}, sem5: {s:4,i:0,a:0,nilai:88.71,rank:18} },
+            { no: 16, nama: "PESERTA 16", sem1: {s:0,i:0,a:1,nilai:86.29,rank:23}, sem2: {s:0,i:0,a:0,nilai:85.84,rank:19}, sem3: {s:0,i:1,a:0,nilai:86.37,rank:21}, sem5: {s:0,i:0,a:0,nilai:90.94,rank:2} },
+            { no: 17, nama: "PESERTA 17", sem1: {s:1,i:0,a:0,nilai:89.22,rank:2}, sem2: {s:1,i:0,a:1,nilai:85.15,rank:27}, sem3: {s:2,i:0,a:0,nilai:86.59,rank:18}, sem5: {s:2,i:0,a:0,nilai:89.91,rank:3} },
+            { no: 18, nama: "PESERTA 18", sem1: {s:0,i:0,a:0,nilai:86.72,rank:20}, sem2: {s:0,i:1,a:0,nilai:87.05,rank:4}, sem3: {s:1,i:1,a:0,nilai:87.20,rank:6}, sem5: {s:2,i:0,a:0,nilai:89.81,rank:4} },
+            { no: 19, nama: "PESERTA 19", sem1: {s:0,i:0,a:0,nilai:88.80,rank:3}, sem2: {s:0,i:1,a:0,nilai:88.45,rank:1}, sem3: {s:2,i:1,a:0,nilai:88.09,rank:1}, sem5: {s:0,i:0,a:0,nilai:89.33,rank:8} },
+            { no: 20, nama: "PESERTA 20", sem1: {s:0,i:0,a:0,nilai:85.56,rank:27}, sem2: {s:0,i:0,a:0,nilai:86.17,rank:16}, sem3: {s:0,i:0,a:0,nilai:87.10,rank:7}, sem5: {s:2,i:0,a:0,nilai:89.25,rank:10} },
+            { no: 21, nama: "PESERTA 21", sem1: {s:2,i:0,a:0,nilai:86.79,rank:19}, sem2: {s:1,i:0,a:0,nilai:85.64,rank:22}, sem3: {s:15,i:1,a:0,nilai:86.22,rank:22}, sem5: {s:0,i:1,a:0,nilai:88.51,rank:20} },
+            { no: 22, nama: "PESERTA 22", sem1: {s:1,i:0,a:0,nilai:85.33,rank:29}, sem2: {s:2,i:0,a:0,nilai:84.55,rank:32}, sem3: {s:0,i:0,a:0,nilai:86.78,rank:11}, sem5: {s:0,i:0,a:0,nilai:88.17,rank:25} },
+            { no: 23, nama: "PESERTA 23", sem1: {s:0,i:0,a:1,nilai:87.25,rank:13}, sem2: {s:0,i:0,a:0,nilai:87.02,rank:5}, sem3: {s:0,i:0,a:0,nilai:86.73,rank:13}, sem5: {s:2,i:3,a:0,nilai:89.16,rank:12} },
+            { no: 24, nama: "PESERTA 24", sem1: {s:4,i:0,a:0,nilai:85.23,rank:30}, sem2: {s:4,i:0,a:1,nilai:84.51,rank:34}, sem3: {s:0,i:1,a:0,nilai:86.69,rank:15}, sem5: {s:0,i:0,a:0,nilai:88.27,rank:24} },
+            { no: 25, nama: "PESERTA 25", sem1: {s:6,i:2,a:1,nilai:87.02,rank:17}, sem2: {s:2,i:2,a:0,nilai:86.63,rank:7}, sem3: {s:3,i:0,a:0,nilai:86.78,rank:12}, sem5: {s:0,i:0,a:0,nilai:89.14,rank:13} },
+            { no: 26, nama: "PESERTA 26", sem1: {s:1,i:0,a:0,nilai:87.87,rank:10}, sem2: {s:0,i:1,a:0,nilai:87.00,rank:6}, sem3: {s:0,i:2,a:0,nilai:87.75,rank:2}, sem5: {s:0,i:0,a:0,nilai:89.49,rank:6} },
+            { no: 27, nama: "PESERTA 27", sem1: {s:3,i:0,a:1,nilai:86.87,rank:18}, sem2: {s:2,i:0,a:0,nilai:85.51,rank:23}, sem3: {s:1,i:0,a:0,nilai:85.60,rank:31}, sem5: {s:1,i:1,a:0,nilai:87.26,rank:30} },
+            { no: 28, nama: "PESERTA 28", sem1: {s:6,i:1,a:0,nilai:87.97,rank:9}, sem2: {s:5,i:1,a:0,nilai:85.21,rank:26}, sem3: {s:1,i:1,a:0,nilai:87.33,rank:4}, sem5: {s:1,i:1,a:0,nilai:88.40,rank:22} },
+            { no: 29, nama: "PESERTA 29", sem1: {s:4,i:0,a:0,nilai:88.28,rank:6}, sem2: {s:9,i:1,a:0,nilai:86.50,rank:11}, sem3: {s:7,i:0,a:0,nilai:85.79,rank:27}, sem5: {s:10,i:1,a:0,nilai:86.16,rank:35} },
+            { no: 30, nama: "PESERTA 30", sem1: {s:6,i:0,a:1,nilai:87.20,rank:14}, sem2: {s:5,i:0,a:1,nilai:86.59,rank:8}, sem3: {s:4,i:0,a:1,nilai:85.37,rank:33}, sem5: {s:5,i:1,a:0,nilai:86.39,rank:34} },
+            { no: 31, nama: "PESERTA 31", sem1: {s:9,i:5,a:0,nilai:84.78,rank:36}, sem2: {s:0,i:0,a:0,nilai:84.97,rank:29}, sem3: {s:1,i:2,a:0,nilai:86.47,rank:20}, sem5: {s:8,i:0,a:0,nilai:88.87,rank:17} },
+            { no: 32, nama: "PESERTA 32", sem1: {s:0,i:0,a:0,nilai:85.19,rank:32}, sem2: {s:0,i:1,a:0,nilai:84.62,rank:31}, sem3: {s:0,i:0,a:0,nilai:85.33,rank:34}, sem5: {s:0,i:0,a:0,nilai:87.68,rank:29} },
+            { no: 33, nama: "PESERTA 33", sem1: {s:1,i:0,a:0,nilai:86.59,rank:22}, sem2: {s:2,i:0,a:0,nilai:86.55,rank:10}, sem3: {s:0,i:0,a:0,nilai:86.67,rank:17}, sem5: {s:1,i:1,a:0,nilai:88.92,rank:16} },
+            { no: 34, nama: "PESERTA 34", sem1: {s:1,i:0,a:0,nilai:85.95,rank:25}, sem2: {s:1,i:2,a:0,nilai:86.47,rank:12}, sem3: {s:1,i:0,a:0,nilai:85.95,rank:24}, sem5: {s:4,i:0,a:0,nilai:89.19,rank:11} },
+            { no: 35, nama: "PESERTA 35", sem1: {s:3,i:0,a:0,nilai:89.55,rank:1}, sem2: {s:0,i:0,a:0,nilai:87.38,rank:2}, sem3: {s:4,i:0,a:0,nilai:87.20,rank:5}, sem5: {s:0,i:0,a:0,nilai:89.01,rank:15} }
+        ];
+
+        // Chart instances
+        let nilaiRankChart = null;
+        let attendanceChart = null;
+
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const studentSelect = document.getElementById('studentSelect');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // Helper: Format desimal ke format Indonesia (koma)
+        function formatID(num, decimals = 2) {
+            return Number(num).toFixed(decimals).replace('.', ',');
+        }
+
+        // Helper: Buat badge inisial avatar
+        function getInitials(nama) {
+            const match = nama.match(/\d+/);
+            return match ? 'P' + match[0] : 'P';
+        }
+
+        // Populate dropdown options based on filter
+        function populateSelect(filterText = '', keepValue = null) {
+            const query = filterText.trim().toLowerCase();
+            const filtered = STUDENTS_DATA.filter(item =>
+                item.nama.toLowerCase().includes(query) || String(item.no) === query
+            );
+
+            studentSelect.innerHTML = '';
+
+            if (filtered.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Tidak ada peserta ditemukan';
+                opt.disabled = true;
+                studentSelect.appendChild(opt);
+                return;
+            }
+
+            filtered.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.no;
+                opt.textContent = `${item.no}. ${item.nama}`;
+                studentSelect.appendChild(opt);
+            });
+
+            if (keepValue && filtered.some(s => s.no === Number(keepValue))) {
+                studentSelect.value = keepValue;
+            } else {
+                studentSelect.value = filtered[0].no;
+            }
+
+            updateDashboard(Number(studentSelect.value));
+        }
+
+        // Update KPI, Charts, and Table for selected student
+        function updateDashboard(studentNo) {
+            const student = STUDENTS_DATA.find(s => s.no === studentNo);
+            if (!student) return;
+
+            const idx = STUDENTS_DATA.findIndex(s => s.no === studentNo);
+            prevBtn.disabled = idx <= 0;
+            nextBtn.disabled = idx >= STUDENTS_DATA.length - 1;
+
+            // Update Banner
+            document.getElementById('studentAvatar').textContent = getInitials(student.nama);
+            document.getElementById('selectedName').textContent = student.nama;
+            document.getElementById('selectedMeta').textContent = `Nomor Urut: #${student.no} dari ${STUDENTS_DATA.length} Peserta`;
+
+            const semesters = [
+                { key: 'sem1', label: 'Semester 1', shortLabel: 'Sem 1', data: student.sem1 },
+                { key: 'sem2', label: 'Semester 2', shortLabel: 'Sem 2', data: student.sem2 },
+                { key: 'sem3', label: 'Semester 3', shortLabel: 'Sem 3', data: student.sem3 },
+                { key: 'sem5', label: 'Semester 5', shortLabel: 'Sem 5', data: student.sem5 }
+            ];
+
+            // Hitung Total S, I, A
+            const totalS = semesters.reduce((acc, cur) => acc + cur.data.s, 0);
+            const totalI = semesters.reduce((acc, cur) => acc + cur.data.i, 0);
+            const totalA = semesters.reduce((acc, cur) => acc + cur.data.a, 0);
+            const totalAbsent = totalS + totalI + totalA;
+
+            document.getElementById('kpiTotalS').textContent = totalS;
+            document.getElementById('kpiTotalI').textContent = totalI;
+            document.getElementById('kpiTotalA').textContent = totalA;
+            document.getElementById('kpiTotalAbsent').textContent = totalAbsent;
+
+            // Nilai Terbaru & Selisih vs Sem 1
+            const latestNilai = student.sem5.nilai;
+            const diffNilai = +(latestNilai - student.sem1.nilai).toFixed(2);
+            document.getElementById('kpiLatestNilai').textContent = formatID(latestNilai);
+
+            const nilaiDiffWrap = document.getElementById('kpiNilaiDiffWrap');
+            if (diffNilai > 0) {
+                nilaiDiffWrap.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">&#9650; +${formatID(diffNilai)} poin</span>`;
+            } else if (diffNilai < 0) {
+                nilaiDiffWrap.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/20">&#9660; ${formatID(diffNilai)} poin</span>`;
+            } else {
+                nilaiDiffWrap.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">&bull; Tetap (0,00)</span>`;
+            }
+
+            // Ranking Terbaru & Selisih vs Sem 1
+            // Rank naik artinya angka rank mengecil (misal dari 5 ke 1 -> naik 4 peringkat)
+            const latestRank = student.sem5.rank;
+            const diffRank = student.sem1.rank - latestRank;
+            document.getElementById('kpiLatestRank').textContent = latestRank;
+
+            const rankDiffWrap = document.getElementById('kpiRankDiffWrap');
+            if (diffRank > 0) {
+                rankDiffWrap.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">&#9650; Naik ${diffRank} peringkat</span>`;
+            } else if (diffRank < 0) {
+                rankDiffWrap.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/20">&#9660; Turun ${Math.abs(diffRank)} peringkat</span>`;
+            } else {
+                rankDiffWrap.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">&bull; Tetap</span>`;
+            }
+
+            // Rata-rata, Min, Max Nilai
+            const nilaiArr = semesters.map(s => s.data.nilai);
+            const avgNilai = nilaiArr.reduce((a, b) => a + b, 0) / nilaiArr.length;
+            const minNilai = Math.min(...nilaiArr);
+            const maxNilai = Math.max(...nilaiArr);
+            document.getElementById('kpiAvgNilai').textContent = formatID(avgNilai);
+            document.getElementById('kpiMinMaxNilai').innerHTML = `
+                <span class="bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-md">Min: <strong class="text-slate-100">${formatID(minNilai)}</strong></span>
+                <span class="bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-md">Max: <strong class="text-slate-100">${formatID(maxNilai)}</strong></span>
+            `;
+
+            // Update Table
+            renderTable(semesters);
+
+            // Update Charts
+            renderCharts(semesters);
+
+            // Update Analisis & Saran Perbaikan
+            renderAnalysis(student, semesters, totalS, totalI, totalA, diffNilai, diffRank, avgNilai);
+        }
+
+        // Render Analisis & Saran Perbaikan Otomatis
+        function renderAnalysis(student, semesters, totalS, totalI, totalA, diffNilai, diffRank, avgNilai) {
+            const classAvgSem5 = STUDENTS_DATA.reduce((sum, s) => sum + s.sem5.nilai, 0) / STUDENTS_DATA.length;
+            const latestNilai = student.sem5.nilai;
+            const latestRank = student.sem5.rank;
+            const totalAbsent = totalS + totalI + totalA;
+
+            // Cari semester nilai tertinggi/terendah & absensi tertinggi
+            let maxNilaiSem = semesters[0];
+            let minNilaiSem = semesters[0];
+            let maxAbsSem = semesters[0];
+            semesters.forEach(sem => {
+                if (sem.data.nilai > maxNilaiSem.data.nilai) maxNilaiSem = sem;
+                if (sem.data.nilai < minNilaiSem.data.nilai) minNilaiSem = sem;
+                const abs = sem.data.s + sem.data.i + sem.data.a;
+                const curMaxAbs = maxAbsSem.data.s + maxAbsSem.data.i + maxAbsSem.data.a;
+                if (abs > curMaxAbs) maxAbsSem = sem;
+            });
+
+            // Badge Status Performa
+            const badge = document.getElementById('analysisStatusBadge');
+            if (latestRank <= 10 && latestNilai >= classAvgSem5 && totalA === 0) {
+                badge.textContent = 'Sangat Baik & Siap Lulus';
+                badge.className = 'inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full self-start sm:self-auto bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            } else if (diffNilai >= 0 && totalA === 0 && totalAbsent <= 10) {
+                badge.textContent = 'Stabil / Berkembang Baik';
+                badge.className = 'inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full self-start sm:self-auto bg-sky-500/15 text-sky-300 border border-sky-500/30';
+            } else {
+                badge.textContent = 'Perlu Perhatian & Evaluasi';
+                badge.className = 'inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full self-start sm:self-auto bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            }
+
+            // Teks Evaluasi Akademik
+            const nilaiCompText = latestNilai >= classAvgSem5
+                ? `berada <strong class="text-emerald-300">di atas rata-rata kelas</strong> (${formatID(classAvgSem5)})`
+                : `berada <strong class="text-amber-300">di bawah rata-rata kelas</strong> (${formatID(classAvgSem5)})`;
+            const nilaiTrendText = diffNilai > 0
+                ? `meningkat sebesar <strong class="text-emerald-300">+${formatID(diffNilai)} poin</strong>`
+                : diffNilai < 0
+                ? `menurun sebesar <strong class="text-rose-300">${formatID(diffNilai)} poin</strong>`
+                : `stabil (tidak berubah)`;
+            const rankTrendText = diffRank > 0
+                ? `naik <strong class="text-emerald-300">${diffRank} peringkat</strong>`
+                : diffRank < 0
+                ? `turun <strong class="text-rose-300">${Math.abs(diffRank)} peringkat</strong>`
+                : `tetap di peringkat yang sama`;
+
+            document.getElementById('analysisAcademicText').innerHTML =
+                `Dari Semester 1 ke Semester 5, nilai <strong>${student.nama}</strong> ${nilaiTrendText} (dari <strong>${formatID(student.sem1.nilai)}</strong> menjadi <strong>${formatID(latestNilai)}</strong>) dan ${nilaiCompText}. ` +
+                `Peringkat ${rankTrendText} menjadi <strong>#${latestRank}</strong>. ` +
+                `Capaian tertinggi diraih pada <strong>${maxNilaiSem.label}</strong> (${formatID(maxNilaiSem.data.nilai)}) dan terendah pada <strong>${minNilaiSem.label}</strong> (${formatID(minNilaiSem.data.nilai)}).`;
+
+            // Teks Evaluasi Kehadiran
+            const maxAbsCount = maxAbsSem.data.s + maxAbsSem.data.i + maxAbsSem.data.a;
+            let absNote = '';
+            if (totalAbsent === 0) {
+                absNote = `<strong>${student.nama}</strong> memiliki catatan kehadiran <strong class="text-emerald-300">sempurna (0 hari absen)</strong> di seluruh semester aktif. Disiplin yang sangat baik!`;
+            } else {
+                absNote = `Total ketidakhadiran tercatat <strong>${totalAbsent} hari</strong> (Sakit: ${totalS}, Izin: ${totalI}, Alpha: ${totalA}). `;
+                if (maxAbsCount > 0) {
+                    absNote += `Absensi tertinggi terjadi pada <strong>${maxAbsSem.label}</strong> sebanyak <strong>${maxAbsCount} hari</strong>. `;
+                }
+                if (totalA > 0) {
+                    absNote += `Terdapat <strong class="text-rose-300">${totalA} hari Alpha</strong> yang perlu menjadi perhatian serius menjelang kelulusan.`;
+                } else if (totalS >= 10) {
+                    absNote += `Jumlah izin Sakit cukup tinggi (<strong>${totalS} hari</strong>), disarankan menjaga kesehatan dan komunikasi rutin dengan wali kelas.`;
+                } else {
+                    absNote += `Tidak ada catatan Alpha (tanpa keterangan), pertahankan kedisiplinan ini.`;
+                }
+            }
+            document.getElementById('analysisAttendanceText').innerHTML = absNote;
+
+            // Poin Rekomendasi Dinamis
+            const recs = [];
+            if (diffNilai < 0 || latestNilai < classAvgSem5) {
+                recs.push(`Evaluasi mata pelajaran yang mengalami penurunan nilai di Semester 5 dan lakukan bimbingan belajar/remedial terarah agar nilai kembali di atas rata-rata kelas.`);
+            }
+            if (diffRank < 0) {
+                recs.push(`Buat jadwal belajar mingguan yang konsisten untuk mengejar ketertinggalan peringkat dari Semester 1 menuju target 10 besar di Semester 6.`);
+            }
+            if (totalA > 0) {
+                recs.push(`Hilangkan ketidakhadiran tanpa keterangan (Alpha) sepenuhnya di Semester 6 karena kedisiplinan memengaruhi penilaian sikap dan kelayakan kelulusan.`);
+            }
+            if (totalS >= 10) {
+                recs.push(`Jaga pola istirahat dan kesehatan fisik menjelang ujian akhir; koordinasikan materi tertinggal dengan guru/teman saat terpaksa izin sakit.`);
+            }
+            if (latestRank <= 10 && latestNilai >= classAvgSem5 && totalA === 0) {
+                recs.push(`Pertahankan konsistensi prestasi dan mulai fokus pada persiapan Uji Kompetensi Keahlian (UKK), penyusunan portofolio, serta rencana studi lanjut/karier.`);
+            }
+            recs.push(`Manfaatkan pengalaman praktik selama Semester 4 (PKL) sebagai bekal konkret dalam menyelesaikan proyek akhir dan ujian praktik kelulusan.`);
+
+            const recList = document.getElementById('recommendationList');
+            recList.innerHTML = recs.map(item => `
+                <li class="flex items-start gap-2.5 bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
+                    <span class="mt-1 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            // Target Fokus Semester Depan / Kelulusan
+            const targetNilai = Math.min(95, Math.max(latestNilai + 1.0, classAvgSem5 + 0.5));
+            const targetRank = latestRank <= 3 ? 'Mempertahankan Top 3' : latestRank <= 10 ? 'Masuk / Pertahankan Top 5' : `Naik ke peringkat #${Math.max(1, latestRank - 5)} atau lebih baik`;
+            document.getElementById('focusTargetText').textContent =
+                `Target Nilai Sem 6: ≥ ${formatID(targetNilai)} • Target Rank: ${targetRank} • Target Alpha: 0 hari • Fokus: Lulus Ujian Akhir & UKK dengan hasil optimal.`;
+        }
+
+        // Render Detail Table per Semester
+        function renderTable(semesters) {
+            const tbody = document.getElementById('detailTableBody');
+            tbody.innerHTML = '';
+
+            semesters.forEach((sem, index) => {
+                // Sisipkan baris khusus Semester 4 (PKL) tepat sebelum Semester 5
+                if (sem.key === 'sem5') {
+                    const pklTr = document.createElement('tr');
+                    pklTr.className = 'bg-slate-800/60 text-slate-400 italic';
+                    pklTr.innerHTML = `
+                        <td class="py-3.5 px-5 font-semibold text-slate-300">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-400/70"></span>
+                                Semester 4
+                            </div>
+                        </td>
+                        <td colspan="8" class="py-3.5 px-4 text-center text-xs sm:text-sm text-slate-400">
+                            <span class="inline-flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 text-amber-300/90 px-3 py-1 rounded-full not-italic font-medium">
+                                <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                PKL (Praktik Kerja Lapangan) &mdash; Tidak ada nilai &amp; absensi reguler
+                            </span>
+                        </td>
+                    `;
+                    tbody.appendChild(pklTr);
+                }
+
+                const { s, i, a, nilai, rank } = sem.data;
+                const total = s + i + a;
+
+                let nilaiTrendHtml = `<span class="text-xs text-slate-500 font-medium">&mdash;</span>`;
+                let rankTrendHtml = `<span class="text-xs text-slate-500 font-medium">&mdash;</span>`;
+
+                if (index > 0) {
+                    const prev = semesters[index - 1].data;
+                    const nDiff = +(nilai - prev.nilai).toFixed(2);
+                    if (nDiff > 0) {
+                        nilaiTrendHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">&#9650; +${formatID(nDiff)}</span>`;
+                    } else if (nDiff < 0) {
+                        nilaiTrendHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/20">&#9660; ${formatID(nDiff)}</span>`;
+                    } else {
+                        nilaiTrendHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">Tetap</span>`;
+                    }
+
+                    const rDiff = prev.rank - rank; // positif = peringkat membaik
+                    if (rDiff > 0) {
+                        rankTrendHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">&#9650; +${rDiff}</span>`;
+                    } else if (rDiff < 0) {
+                        rankTrendHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/20">&#9660; ${rDiff}</span>`;
+                    } else {
+                        rankTrendHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">Tetap</span>`;
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/70 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5 font-semibold text-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                            ${sem.label}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center font-medium ${s > 0 ? 'text-amber-400 font-semibold' : 'text-slate-500'}">${s}</td>
+                    <td class="py-3.5 px-4 text-center font-medium ${i > 0 ? 'text-sky-400 font-semibold' : 'text-slate-500'}">${i}</td>
+                    <td class="py-3.5 px-4 text-center font-medium ${a > 0 ? 'text-rose-400 font-semibold' : 'text-slate-500'}">${a}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="inline-block min-w-[2rem] px-2 py-0.5 rounded-md text-xs font-bold ${total > 0 ? 'bg-slate-700/80 text-slate-200' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'}">${total}</span>
+                    </td>
+                    <td class="py-3.5 px-5 text-right font-bold text-indigo-300">${formatID(nilai)}</td>
+                    <td class="py-3.5 px-5 text-center">${nilaiTrendHtml}</td>
+                    <td class="py-3.5 px-5 text-center">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-extrabold ${rank <= 3 ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/50' : rank <= 10 ? 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/30' : 'bg-slate-800 text-slate-300 ring-1 ring-slate-700'}">
+                            #${rank}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 text-center">${rankTrendHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Render Chart.js Graphs
+        function renderCharts(semesters) {
+            const labels = semesters.map(s => s.shortLabel);
+            const nilaiData = semesters.map(s => s.data.nilai);
+            const rankData = semesters.map(s => s.data.rank);
+            const sData = semesters.map(s => s.data.s);
+            const iData = semesters.map(s => s.data.i);
+            const aData = semesters.map(s => s.data.a);
+
+            // 1. Dual-axis Line Chart: Nilai & Ranking (Inverted)
+            const ctxNilai = document.getElementById('nilaiRankChart').getContext('2d');
+            if (nilaiRankChart) {
+                nilaiRankChart.destroy();
+            }
+
+            nilaiRankChart = new Chart(ctxNilai, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Nilai',
+                            data: nilaiData,
+                            borderColor: '#818cf8',
+                            backgroundColor: 'rgba(129, 140, 248, 0.14)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#818cf8',
+                            pointBorderColor: '#0f172a',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            tension: 0.3,
+                            fill: true,
+                            yAxisID: 'yNilai'
+                        },
+                        {
+                            label: 'Ranking',
+                            data: rankData,
+                            borderColor: '#34d399',
+                            backgroundColor: '#34d399',
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            pointBackgroundColor: '#34d399',
+                            pointBorderColor: '#0f172a',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            tension: 0.3,
+                            fill: false,
+                            yAxisID: 'yRank'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#e2e8f0',
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                font: { family: 'Inter', weight: '600', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.dataset.label === 'Nilai') {
+                                        return ` Nilai: ${formatID(context.parsed.y)}`;
+                                    }
+                                    return ` Ranking: #${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', weight: '600' }, color: '#94a3b8' }
+                        },
+                        yNilai: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Nilai',
+                                color: '#a5b4fc',
+                                font: { family: 'Inter', weight: '600', size: 12 }
+                            },
+                            suggestedMin: 82,
+                            suggestedMax: 93,
+                            grid: { color: '#1e293b' },
+                            ticks: {
+                                color: '#a5b4fc',
+                                font: { family: 'Inter', weight: '500' },
+                                callback: val => formatID(val, 0)
+                            }
+                        },
+                        yRank: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            reverse: true, // Rank 1 di paling atas!
+                            min: 1,
+                            max: 36,
+                            title: {
+                                display: true,
+                                text: 'Ranking (1 = Tertinggi)',
+                                color: '#6ee7b7',
+                                font: { family: 'Inter', weight: '600', size: 12 }
+                            },
+                            grid: { drawOnChartArea: false },
+                            ticks: {
+                                color: '#6ee7b7',
+                                stepSize: 5,
+                                font: { family: 'Inter', weight: '500' },
+                                callback: val => '#' + val
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Grouped/Stacked Bar Chart: Kehadiran (S, I, A)
+            const ctxAbs = document.getElementById('attendanceChart').getContext('2d');
+            if (attendanceChart) {
+                attendanceChart.destroy();
+            }
+
+            attendanceChart = new Chart(ctxAbs, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Sakit (S)',
+                            data: sData,
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 6,
+                            maxBarThickness: 38
+                        },
+                        {
+                            label: 'Izin (I)',
+                            data: iData,
+                            backgroundColor: '#38bdf8',
+                            borderRadius: 6,
+                            maxBarThickness: 38
+                        },
+                        {
+                            label: 'Alpha (A)',
+                            data: aData,
+                            backgroundColor: '#fb7185',
+                            borderRadius: 6,
+                            maxBarThickness: 38
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#e2e8f0',
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                font: { family: 'Inter', weight: '600', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 12,
+                            cornerRadius: 10
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', weight: '600' }, color: '#94a3b8' }
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0,
+                                color: '#94a3b8',
+                                font: { family: 'Inter' }
+                            },
+                            grid: { color: '#1e293b' },
+                            title: {
+                                display: true,
+                                text: 'Jumlah Hari',
+                                color: '#94a3b8',
+                                font: { family: 'Inter', weight: '600', size: 12 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            populateSelect(e.target.value, studentSelect.value);
+        });
+
+        studentSelect.addEventListener('change', (e) => {
+            if (e.target.value) {
+                updateDashboard(Number(e.target.value));
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            const currentNo = Number(studentSelect.value);
+            const idx = STUDENTS_DATA.findIndex(s => s.no === currentNo);
+            if (idx > 0) {
+                const prevStudent = STUDENTS_DATA[idx - 1];
+                searchInput.value = '';
+                populateSelect('', prevStudent.no);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            const currentNo = Number(studentSelect.value);
+            const idx = STUDENTS_DATA.findIndex(s => s.no === currentNo);
+            if (idx >= 0 && idx < STUDENTS_DATA.length - 1) {
+                const nextStudent = STUDENTS_DATA[idx + 1];
+                searchInput.value = '';
+                populateSelect('', nextStudent.no);
+            }
+        });
+
+        // Initial Load
+        window.addEventListener('DOMContentLoaded', () => {
+            populateSelect('', 1);
+        });
+    </script>
+</body>
+</html>
